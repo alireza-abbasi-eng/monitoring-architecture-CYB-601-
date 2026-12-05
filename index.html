@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hybrid Continuous Monitoring Architecture - CYB 601</title>
+<style>
+:root{--navy3:#16336E;--gold:#E0B84C;--gold2:#F2D27A;--white:#F5F2E9;--mute:#B9C3D9;--cloud:#5BB5E8;--line:rgba(224,184,76,.4)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#050d20;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--white)}
+.deck{position:relative;width:100vw;height:100vh;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:5vh 6vw 7vh;background:#0A1A3A url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%201600%20900%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230B1B40%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2307122B%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%221600%22%20height%3D%22900%22%20fill%3D%22url%28%23g%29%22/%3E%0A%3Cpolygon%20points%3D%220%2C0%20700%2C0%20380%2C420%200%2C300%22%20fill%3D%22%2310285A%22%20opacity%3D%22.55%22/%3E%0A%3Cpolygon%20points%3D%22700%2C0%201600%2C0%201600%2C260%201050%2C520%22%20fill%3D%22%230E2250%22%20opacity%3D%22.6%22/%3E%0A%3Cpolygon%20points%3D%220%2C900%200%2C520%20520%2C640%20760%2C900%22%20fill%3D%22%230D2250%22%20opacity%3D%22.5%22/%3E%0A%3Cpolygon%20points%3D%221600%2C900%201600%2C430%201180%2C640%201000%2C900%22%20fill%3D%22%2313306B%22%20opacity%3D%22.45%22/%3E%0A%3Cpolygon%20points%3D%22380%2C420%201050%2C520%20760%2C900%20520%2C640%22%20fill%3D%22%230A1A3C%22%20opacity%3D%22.6%22/%3E%0A%3Cg%20stroke%3D%22%23E0B84C%22%20stroke-opacity%3D%22.10%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%3E%0A%3Cpolyline%20points%3D%220%2C300%20380%2C420%20700%2C0%22/%3E%3Cpolyline%20points%3D%22380%2C420%20520%2C640%200%2C520%22/%3E%3Cpolyline%20points%3D%221050%2C520%201600%2C260%22/%3E%3Cpolyline%20points%3D%221050%2C520%201180%2C640%201600%2C430%22/%3E%3Cpolyline%20points%3D%22760%2C900%20520%2C640%22/%3E%3Cpolyline%20points%3D%22380%2C420%201050%2C520%20760%2C900%22/%3E%3C/g%3E%0A%3Cg%20fill%3D%22%23E0B84C%22%20fill-opacity%3D%22.22%22%3E%3Ccircle%20cx%3D%22380%22%20cy%3D%22420%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%22700%22%20cy%3D%220%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%221050%22%20cy%3D%22520%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%22520%22%20cy%3D%22640%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%221180%22%20cy%3D%22640%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%22760%22%20cy%3D%22900%22%20r%3D%224%22/%3E%3Ccircle%20cx%3D%220%22%20cy%3D%22300%22%20r%3D%224%22/%3E%3C/g%3E%3C/svg%3E") center/cover no-repeat}
+.slide.active{display:flex}
+.slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(var(--gold),var(--gold2))}
+.kicker{font-size:clamp(12px,1.2vw,17px);letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}
+h1{font-size:clamp(32px,4.4vw,66px);color:var(--gold);line-height:1.08;font-weight:700}
+h2{font-size:clamp(26px,3.4vw,50px);color:var(--gold);margin:.6vh 0 1vh;font-weight:700;line-height:1.15}
+p,li{font-size:clamp(15px,1.65vw,24px);line-height:1.5}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4vh;min-height:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:2vw;align-items:stretch}
+.card{background:rgba(8,20,46,.78);border:1px solid var(--line);border-radius:14px;padding:3vh 1.8vw}
+.card h3{color:var(--gold2);font-size:clamp(17px,2vw,29px);margin-bottom:1.6vh}
+.card ul{padding-left:1.2em}.card li{margin:1.2vh 0}
+.ctl{color:var(--gold2);font-weight:600}
+.cite{color:var(--mute);font-size:.82em;white-space:nowrap}
+.cl{border-left:6px solid var(--cloud)}.op{border-left:6px solid var(--gold)}
+.tiers{display:flex;align-items:stretch;gap:.8vw}
+.tier{flex:1;background:rgba(22,51,110,.7);border:1px solid var(--line);border-radius:12px;padding:3vh 1.2vw;text-align:center}
+.tier b{display:block;color:var(--gold);font-size:clamp(13px,1.3vw,18px);letter-spacing:.1em;margin-bottom:.8vh}
+.tier span{font-size:clamp(15px,1.7vw,24px)}
+.ar{align-self:center;color:var(--gold);font-size:clamp(20px,2.6vw,38px)}
+.lead{color:var(--mute);margin-bottom:1.6vh}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw}
+.tile{background:rgba(22,51,110,.7);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;padding:3vh 1vw}
+.tile b{display:block;color:var(--gold2);font-size:clamp(16px,1.8vw,26px);margin-bottom:1vh}
+.tile span{font-size:clamp(13px,1.35vw,19px)}
+.pipe{display:flex;gap:1vw}
+.pstep{flex:1;position:relative;background:rgba(22,51,110,.75);border:1px solid var(--line);border-radius:12px;padding:3.4vh 1.2vw;overflow:hidden}
+.pstep::after{content:"";position:absolute;left:0;top:0;height:4px;width:40%;background:var(--gold);animation:sweep 2.4s linear infinite}
+.pstep:nth-child(2)::after{animation-delay:.4s}.pstep:nth-child(3)::after{animation-delay:.8s}.pstep:nth-child(4)::after{animation-delay:1.2s}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+.pstep b{display:block;color:var(--gold);font-size:clamp(18px,2.1vw,30px);margin-bottom:1.2vh}
+.pstep p{font-size:clamp(14px,1.45vw,21px)}
+.diagram{width:100%;height:100%;max-height:68vh}
+.diagram .t,.funnel .t{fill:#F5F2E9;font-size:17px}.diagram .t.b,.funnel .t.b{font-weight:600;font-size:19px}.diagram .t.s{fill:#B9C3D9;font-size:15px}
+.diagram .lbl text{fill:#F2D27A;font-size:14px;letter-spacing:.12em;font-weight:600}
+.diagram .zone{font-size:14px;letter-spacing:.12em;font-weight:700}
+.diagram .big{fill:#E0B84C;font-size:38px;font-weight:700}
+.flow{fill:none;stroke-width:2;stroke-dasharray:7 7;animation:dash 1s linear infinite;opacity:.8}
+.flow.slow{animation-duration:2.2s}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.pulse{transform-origin:700px 300px;animation:pulse 2.4s ease-out infinite}
+.pulse2{transform-origin:231px 200px;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.92);opacity:.9}100%{transform:scale(1.18);opacity:0}}
+.cl-lbl{font-size:15px;letter-spacing:.14em;font-weight:600}
+.funnel{width:100%}
+.stack{display:flex;flex-direction:column;gap:2.4vh}
+.cover{justify-content:center}
+.cover .txt{position:relative;z-index:2;max-width:58vw}
+.cover .rule{height:4px;width:110px;background:var(--gold);margin:3vh 0}
+.sub{font-size:clamp(18px,2.2vw,32px);max-width:30ch}
+.meta{margin-top:5vh;display:grid;grid-template-columns:auto 1fr;gap:1vh 2vw;font-size:clamp(15px,1.7vw,24px)}
+.meta b{color:var(--gold2);font-weight:600}
+.orbit{position:absolute;right:2vw;top:50%;width:31vw;height:27vw;transform:translateY(-50%);z-index:1}
+.refs p{margin:2.4vh 0;padding-left:2.4em;text-indent:-2.4em;font-size:clamp(15px,1.7vw,24px)}
+.num{position:absolute;right:2.2vw;top:3vh;color:var(--mute);font-size:clamp(11px,1.1vw,15px)}
+.slide.active .rv{animation:rv .6s ease both}
+.slide.active .rv:nth-child(2){animation-delay:.12s}.slide.active .rv:nth-child(3){animation-delay:.24s}
+@keyframes rv{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.nav{position:fixed;bottom:1.6vh;right:2vw;z-index:9;display:flex;gap:8px}
+.nav button{background:var(--navy3);color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:4px 12px;cursor:pointer;font-size:14px}
+.bar{position:fixed;left:0;bottom:0;height:4px;background:var(--gold);z-index:9;transition:width .25s}
+@media print{@page{size:landscape;margin:0}html,body{background:#0A1A3A}.deck{height:auto;overflow:visible}
+.slide{display:flex!important;position:relative;width:100vw;height:100vh;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}.nav,.bar{display:none}}
+</style><script type="text/javascript" nonce="7d833f38fde240fab485bab358d" src="//local.adguard.org?ts=1796428976403&amp;type=content-script&amp;dmn=ppl-ai-code-interpreter-files.s3.amazonaws.com&amp;url=https%3A%2F%2Fppl-ai-code-interpreter-files.s3.amazonaws.com%2Fweb%2Fdirect-files%2F05e330f00cc0dc4f1e1067386a193fa3%2F9a250970-13b1-4fbc-8327-108ed1635e84%2F8b057daa34bf46169e6026a857dbbd87.html%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Checksum-Mode%3DENABLED%26X-Amz-Credential%3DASIA2F3EMEYEQ3AUGNEW%252F20261205%252Fus-east-1%252Fs3%252Faws4_request%26X-Amz-Date%3D20261205T003105Z%26X-Amz-Expires%3D600%26X-Amz-Security-Token%3DIQoJb3JpZ2luX2VjEMD%252F%252F%252F%252F%252F%252F%252F%252F%252F%252FwEaCXVzLWVhc3QtMSJHMEUCIGACIHJOfNDlTfsfjDmJCPxu7wwKgoYUyur6PC9%252Bn7dgAiEAtFO8XFNOQbco7DGquN1mdwd33r4QEGj5yjEGNVjb8KsqiQUIif%252F%252F%252F%252F%252F%252F%252F%252F%252F%252FARABGgw2OTk3NTMzMDk3MDUiDB7pmbrPZiL3Wa580CrdBOSoQNSc0X6ADOBe1qVJx82ESAM%252FJFrbMNgGJa86i7z2qGv2lIkwycPbs1SiB3yKG91SPUvOo07rPIkOhllbbrX7%252BBLLlwCY5YrfcqkSsHnRNCrYkBC85znjHd%252FTlI7Hv%252B%252FwAby4ZYGgeIsdzsytzXTId9Ofq78gAvfu1%252FmXU%252FVhILQhU77Ga6P5PnUhLGm6BsZQuyTiW0ugEaUceDK9bbt4rbQm%252BnfGOTuqsyJbhipCa6iOvTPJJG6K35rjfj21txbnygNf10j797bAyJVHWexgEElJa1R%252FIr2O0tB1V%252BKRJiOUBerl89y2l6JlOtGVMYoMdLeAd2VQPX3l9TRFnHpgbmn4cXqsmKzDIK9uiDh0OXpAnVBrzc3el0A%252BnJiPNkXMVa7feYXNNED36el76G1Y1YLN5dSPA%252FmcErNtgf4BOJhbO%252BoOjRCBhbxRawVeo3%252BBzkhPr1MvQcgtEWbmE4M4m4D%252BZooc7CdmsN1V40sQAKdJDe3e0g8zaAc784PYcmfmhANgfsaDlLI75txK4eVPaWcKsegC%252FPlTucg9grSdgh4P6Nqc7gO1VjhxLbqIRUgadGkwsIt4p09%252BgME24xK58xz1pdiZrXolJdmRFLKK8oW7QvChjOjEnVio5PgwSOgMdWoiUf6I6Qu7zfbCBRs5ujiFGU9iJwbKXuHoYVXFy44fGAVjZ1HuQ5wz5deh6uZwmIQ9zmCOK2vpLyUXzHYCcfkgu3PYBIbRaBvIGIFp%252FmrJl%252BLmMJAP6V2MBjonWXEr%252FnXO1VG4i3PrfU%252FBTj4p7lmhkj5T602D7e77MK2pzdgGOpgBsmQfqZ%252F%252BWU6DaOB8cs%252B6Ucmo7gaaXQOu99jG2UYb8XWmDA6HltcoVcaCK0Qql%252FHDOPv%252FxaztnMilX%252FGH6s4O0AEPpNGNgRDFQw3iMbOtheI5oDHTXjS8hnmxtDwQhhN8rCmMFgmXhcO%252FnebG0U2K7ZV6qb1DnHrcR09wJtqboflNrExhrtEd0r2WjmK1Xzgw8IXOuQoc7Vw%253D%26X-Amz-SignedHeaders%3Dhost%26response-content-disposition%3Dattachment%253B%2520filename%253D%2522index.html%2522%253B%2520filename%252A%253DUTF-8%2527%2527index.html%26x-id%3DGetObject%26X-Amz-Signature%3D12c120dec43451e02f0ba894442d1c525abb59662d3b33997b9a84ca155bcde2&amp;app=com.google.Chrome&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-push&amp;st-loc&amp;st-dnt"></script><script type="text/javascript" nonce="7d833f38fde240fab485bab358d" src="//local.adguard.org?ts=1796428976403&amp;name=AdGuard%20Extra&amp;type=user-script"></script><script type="text/javascript" nonce="7d833f38fde240fab485bab358d" src="//local.adguard.org?ts=1796428976403&amp;type=content-script&amp;dmn=ppl-ai-code-interpreter-files.s3.amazonaws.com&amp;url=https%3A%2F%2Fppl-ai-code-interpreter-files.s3.amazonaws.com%2Fweb%2Fdirect-files%2Fe712c710914689e11e6fe9d87c21835a%2F6623535a-6c59-4546-b2ea-bd7e6420e1d1%2Fd6b0ec2ecedd493385d522fa13b459f6.html%3FX-Amz-Algorithm%3DAWS4-HMAC-SHA256%26X-Amz-Checksum-Mode%3DENABLED%26X-Amz-Credential%3DASIA2F3EMEYE6ARTURRL%252F20261205%252Fus-east-1%252Fs3%252Faws4_request%26X-Amz-Date%3D20261205T002223Z%26X-Amz-Expires%3D600%26X-Amz-Security-Token%3DIQoJb3JpZ2luX2VjEMD%252F%252F%252F%252F%252F%252F%252F%252F%252F%252FwEaCXVzLWVhc3QtMSJGMEQCIEOqjA1uV7pp%252Ba38SpLUXsNLbgkbw6bUoeyQemWumU2JAiAHfwkk95QEYGJrtEsLXV4WDIlM%252F0AWVpk3heVwXPyaPyqJBQiI%252F%252F%252F%252F%252F%252F%252F%252F%252F%252F8BEAEaDDY5OTc1MzMwOTcwNSIMT4rWLzYVAkK2uuaNKt0ELRxWBC0RD21XFcg1tRhE%252BaSnaghCU12DAsV3WKSNU6TT8oeX0VZzNiM9z%252F33teOQksDKZ2Vdjz8Qt1%252FnPG0g5cDAHXqIb6OOQ2v3dgs555BTNmJGHgcOItowSpfvZc%252FxpVUFRtg%252BPT4QHtO2o4dv9XvEnp4%252BpoRfIxDc3mgKZeWRgzeXCg9iKcO6CjoKCsbwichDaXSDyYG%252BiZgoiaUoTWdczj%252Fy6Yfoa3ctfOgAiHpGVs8keU9eheNjvpAl4nbFUEvPDrvO8UzlnzWJxaZ5dAxte8v5zZbOccFsDM3LX5DkabL7OdBtps%252Bl%252BqfQXCPh%252FAX0Nuc3gOFNQ8gUbW4ZEmxdAQ5tuptU2sco4vJvESB5%252BP5mCqMkMzpY%252B20FnJpBKiAl2C7nJfA9vx6QgSb%252Fe0D%252FZRBcI6hLEs5JIOMvKRsAXJS7TptypXMpsj7p016cX%252Ba1W63putRdpgwldEC2FlZs80zAjX9rvxlkMYI%252FM5K3lHDq297ereDHimdJyVH%252BEhlIXMQSG8l2KwJYtZ4y%252Ficb6An9nZ8xSDfZe2D0ZVja%252FqhL4jKB0%252F1foHDTFO6qqmeso698vn7pJj3%252FrbODqhlm5Lyckcq9p2A8Wlro68qopbhAQpKu5ZpulBARClJoLEI0MZsuEMwhcr%252BoR0nYaBvuHg%252BNVN%252BM%252FCuGQ%252FLoKB1fof4F4yKGr%252FD4yKip9hukRbybvIcur5egVWZ0MD3lqrdAY9JuTOLokUFsFmbLac7Imq%252Bm5qdx7wdP%252Bi72%252B3coXWXWYcM3eAFR1Xu7AEvx1YUeqE3d11y1F4C8zHswranN2AY6mQEwaGkF9J3n4eYmoZLpO6urI4VaXnql94jTc6QwrEUEK7W5RFQvkUxx%252FR9WWW5LzruAETQaRArO5OoMVpw1zdFnsSAftVX7GprINsAuB0CJCa2xPSA1ybc8lurdfk7UDcgutWMl4GAyfjM9SpwPSsDNBYrEfbeKjBoO46GDesshc3%252FnzsxQuE2Hc7P%252FEAk4WjtHFcbBAEhQDd4%253D%26X-Amz-SignedHeaders%3Dhost%26response-content-disposition%3Dattachment%253B%2520filename%253D%2522index.html%2522%253B%2520filename%252A%253DUTF-8%2527%2527index.html%26x-id%3DGetObject%26X-Amz-Signature%3Da03852d2bf9a2b2c4752ec15ae6f6c8190c702e1dd05c831c87db70a5dc31a0b&amp;app=com.google.Chrome&amp;css=3&amp;js=1&amp;rel=1&amp;rji=1&amp;sbe=1&amp;stealth=1&amp;st-push&amp;st-loc&amp;st-dnt"></script><script type="text/javascript" nonce="7d833f38fde240fab485bab358d" src="//local.adguard.org?ts=1796428976403&amp;name=AdGuard%20Extra&amp;type=user-script"></script></head><body><div class="deck">
+
+<section class="slide cover active">
+ <svg class="orbit" viewBox="0 0 460 400"><circle cx="30" cy="70" r="11" fill="#5BB5E8"/><path id="c0" d="M30,70 C120,70 140,200 196,200" class="flow" stroke="#5BB5E8"/><circle cx="30" cy="140" r="11" fill="#5BB5E8"/><path id="c1" d="M30,140 C120,140 140,200 196,200" class="flow" stroke="#5BB5E8"/><circle cx="30" cy="260" r="11" fill="#E0B84C"/><path id="c2" d="M30,260 C120,260 140,200 196,200" class="flow" stroke="#E0B84C"/><circle cx="30" cy="330" r="11" fill="#E0B84C"/><path id="c3" d="M30,330 C120,330 140,200 196,200" class="flow" stroke="#E0B84C"/><polygon points="430,68 442,80 430,92 418,80" fill="#E5736B"/><path id="t0" d="M430,80 C360,80 320,200 266,200" class="flow rev" stroke="#E5736B"/><polygon points="430,188 442,200 430,212 418,200" fill="#E5736B"/><path id="t1" d="M430,200 C360,200 320,200 266,200" class="flow rev" stroke="#E5736B"/><polygon points="430,308 442,320 430,332 418,320" fill="#E5736B"/><path id="t2" d="M430,320 C360,320 320,200 266,200" class="flow rev" stroke="#E5736B"/><circle cx="231" cy="200" r="40" fill="none" stroke="#E0B84C" stroke-opacity=".45" class="pulse2"/><circle cx="231" cy="200" r="32" fill="#E0B84C"/><path d="M231,172 L254,183 V204 C254,217 243,226 231,231 C219,226 208,217 208,204 V183 Z" fill="#0A1A3A"/><text x="30" y="388" class="cl-lbl" fill="#B9C3D9">TELEMETRY</text><text x="430" y="388" text-anchor="end" class="cl-lbl" fill="#E5736B">THREATS</text><text x="231" y="262" text-anchor="middle" class="cl-lbl" fill="#F2D27A">DETECTED</text><circle r="5" fill="#5BB5E8"><animateMotion dur="3s" begin="0.00s" repeatCount="indefinite"><mpath href="#c0"/></animateMotion></circle><circle r="5" fill="#5BB5E8"><animateMotion dur="3s" begin="1.50s" repeatCount="indefinite"><mpath href="#c0"/></animateMotion></circle><circle r="5" fill="#5BB5E8"><animateMotion dur="3s" begin="0.40s" repeatCount="indefinite"><mpath href="#c1"/></animateMotion></circle><circle r="5" fill="#5BB5E8"><animateMotion dur="3s" begin="1.90s" repeatCount="indefinite"><mpath href="#c1"/></animateMotion></circle><circle r="5" fill="#E0B84C"><animateMotion dur="3s" begin="0.80s" repeatCount="indefinite"><mpath href="#c2"/></animateMotion></circle><circle r="5" fill="#E0B84C"><animateMotion dur="3s" begin="2.30s" repeatCount="indefinite"><mpath href="#c2"/></animateMotion></circle><circle r="5" fill="#E0B84C"><animateMotion dur="3s" begin="1.20s" repeatCount="indefinite"><mpath href="#c3"/></animateMotion></circle><circle r="5" fill="#E0B84C"><animateMotion dur="3s" begin="2.70s" repeatCount="indefinite"><mpath href="#c3"/></animateMotion></circle><circle r="6" fill="#E5736B"><animateMotion dur="3s" begin="0.0s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.84;1" calcMode="linear"><mpath href="#t0"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.83;.86;1" dur="3s" begin="0.0s" repeatCount="indefinite"/></circle><circle cx="231" cy="200" r="30" fill="none" stroke="#F2D27A" stroke-width="3" opacity="0"><animate attributeName="r" values="30;30;34;78" keyTimes="0;.84;.86;1" dur="3s" begin="0.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.84;.86;1" dur="3s" begin="0.0s" repeatCount="indefinite"/></circle><circle r="6" fill="#E5736B"><animateMotion dur="3s" begin="1.0s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.84;1" calcMode="linear"><mpath href="#t1"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.83;.86;1" dur="3s" begin="1.0s" repeatCount="indefinite"/></circle><circle cx="231" cy="200" r="30" fill="none" stroke="#F2D27A" stroke-width="3" opacity="0"><animate attributeName="r" values="30;30;34;78" keyTimes="0;.84;.86;1" dur="3s" begin="1.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.84;.86;1" dur="3s" begin="1.0s" repeatCount="indefinite"/></circle><circle r="6" fill="#E5736B"><animateMotion dur="3s" begin="2.0s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.84;1" calcMode="linear"><mpath href="#t2"/></animateMotion><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.83;.86;1" dur="3s" begin="2.0s" repeatCount="indefinite"/></circle><circle cx="231" cy="200" r="30" fill="none" stroke="#F2D27A" stroke-width="3" opacity="0"><animate attributeName="r" values="30;30;34;78" keyTimes="0;.84;.86;1" dur="3s" begin="2.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;0" keyTimes="0;.84;.86;1" dur="3s" begin="2.0s" repeatCount="indefinite"/></circle></svg>
+ <div class="txt">
+ <div class="kicker">CYB 601 · Software and Systems Security · Presentation Draft</div>
+ <h1 style="margin-top:1.4vh">Hybrid Continuous<br>Monitoring Architecture</h1>
+ <div class="rule"></div>
+ <p class="sub">End-to-End Visibility for Cloud and On-Premises Systems</p>
+ <div class="meta"><b>Presenter</b><span>Alireza Abbasi</span><b>Course</b><span>Software and Systems Security (CYB 601)</span><b>Professor</b><span>James Murray</span><b>Institution</b><span>Westcliff University</span></div>
+ </div>
+</section>
+
+<section class="slide"><div class="num">2 / 7</div>
+ <div><div class="kicker">Scope</div><h2>Monitoring Scope and NIST Framework Alignment</h2></div>
+ <div class="body">
+  <div class="cols rv">
+   <div class="card"><h3>Target environment</h3><ul>
+    <li>Hybrid: cloud workloads plus sensitive on-premises servers.</li>
+    <li>One monitoring design covers both environments.</li>
+    <li>Objective: early detection of unauthorized activity, before impact.</li></ul></div>
+   <div class="card"><h3>Framework basis</h3><ul>
+    <li><span class="ctl">NIST SP 800-137</span>: continuous monitoring strategy, program, and architecture <span class="cite">(Dempsey et al., 2011)</span>.</li>
+    <li><span class="ctl">NIST SP 800-53 Rev. 5</span>: controls for logging, audit review, and monitoring <span class="cite">(Joint Task Force, 2020)</span>.</li></ul></div>
+  </div>
+  <div class="rv"><p class="lead">Continuous monitoring operates at three tiers <span class="cite">(Dempsey et al., 2011)</span></p>
+   <div class="tiers"><div class="tier"><b>TIER 1</b><span>Organization</span></div><div class="ar">&#10140;</div><div class="tier"><b>TIER 2</b><span>Mission / business process</span></div><div class="ar">&#10140;</div><div class="tier"><b>TIER 3</b><span>Information system</span></div></div></div>
+ </div></section>
+
+<section class="slide"><div class="num">3 / 7</div>
+ <div><div class="kicker">Architecture overview</div><h2>End-to-End Monitoring Architecture</h2></div>
+ <div class="body" style="gap:1vh"><svg class="diagram" viewBox="0 0 1280 600" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B9C3D9"/></marker>
+<radialGradient id="sg"><stop offset="0" stop-color="#1B3F86"/><stop offset="1" stop-color="#0F2552"/></radialGradient></defs>
+<g class="lbl"><text x="180" y="24" text-anchor="middle">1 TELEMETRY SOURCES</text><text x="465" y="24" text-anchor="middle">2 COLLECTION</text><text x="700" y="24" text-anchor="middle">3 ANALYSIS</text><text x="945" y="24" text-anchor="middle">4 ALERTING</text><text x="1175" y="24" text-anchor="middle">5 RESPONSE</text></g>
+<rect x="30" y="40" width="300" height="250" rx="14" fill="#5BB5E8" fill-opacity=".07" stroke="#5BB5E8" stroke-opacity=".7" stroke-dasharray="6 5"/>
+<text x="46" y="68" class="zone" fill="#5BB5E8">CLOUD ENVIRONMENT</text>
+<rect x="30" y="310" width="300" height="250" rx="14" fill="#E0B84C" fill-opacity=".07" stroke="#E0B84C" stroke-opacity=".7" stroke-dasharray="6 5"/>
+<text x="46" y="338" class="zone" fill="#E0B84C">ON-PREMISES ENVIRONMENT</text>
+<g><rect x="50" y="80" width="260" height="50" rx="10" fill="#10285A" stroke="#5BB5E8" stroke-width="1.5"/><circle cx="72" cy="105" r="6" fill="#5BB5E8"/><text x="90" y="111" class="t">Identity and sign-in logs</text></g><g><rect x="50" y="140" width="260" height="50" rx="10" fill="#10285A" stroke="#5BB5E8" stroke-width="1.5"/><circle cx="72" cy="165" r="6" fill="#5BB5E8"/><text x="90" y="171" class="t">API and control-plane logs</text></g><g><rect x="50" y="200" width="260" height="50" rx="10" fill="#10285A" stroke="#5BB5E8" stroke-width="1.5"/><circle cx="72" cy="225" r="6" fill="#5BB5E8"/><text x="90" y="231" class="t">Workload and flow logs</text></g><g><rect x="50" y="350" width="260" height="50" rx="10" fill="#10285A" stroke="#E0B84C" stroke-width="1.5"/><circle cx="72" cy="375" r="6" fill="#E0B84C"/><text x="90" y="381" class="t">Server audit logs</text></g><g><rect x="50" y="410" width="260" height="50" rx="10" fill="#10285A" stroke="#E0B84C" stroke-width="1.5"/><circle cx="72" cy="435" r="6" fill="#E0B84C"/><text x="90" y="441" class="t">Endpoint agents</text></g><g><rect x="50" y="470" width="260" height="50" rx="10" fill="#10285A" stroke="#E0B84C" stroke-width="1.5"/><circle cx="72" cy="495" r="6" fill="#E0B84C"/><text x="90" y="501" class="t">Firewall and IDPS events</text></g>
+<rect x="380" y="150" width="170" height="300" rx="14" fill="#10285A" stroke="#E0B84C" stroke-width="1.5"/>
+<text x="465" y="200" text-anchor="middle" class="t b">Agents and</text><text x="465" y="222" text-anchor="middle" class="t b">forwarders</text>
+<text x="465" y="290" text-anchor="middle" class="t s">Standard format</text><text x="465" y="318" text-anchor="middle" class="t s">Synced clocks</text><text x="465" y="346" text-anchor="middle" class="t s">Protected transport</text>
+<path id="s0" d="M310,105 C345,105 345,210 380,210" class="flow" stroke="#5BB5E8"/><path id="s1" d="M310,165 C345,165 345,250 380,250" class="flow" stroke="#5BB5E8"/><path id="s2" d="M310,225 C345,225 345,290 380,290" class="flow" stroke="#5BB5E8"/><path id="s3" d="M310,375 C345,375 345,310 380,310" class="flow" stroke="#E0B84C"/><path id="s4" d="M310,435 C345,435 345,350 380,350" class="flow" stroke="#E0B84C"/><path id="s5" d="M310,495 C345,495 345,390 380,390" class="flow" stroke="#E0B84C"/><path id="m1" d="M550,300 L600,300" class="flow" stroke="#F5F2E9" stroke-width="3"/><path id="m2" d="M800,300 L860,300" class="flow" stroke="#F5F2E9" stroke-width="3"/><path id="m3" d="M1030,300 C1060,300 1060,235 1090,235" class="flow" stroke="#E5736B" stroke-width="3"/><path id="m4" d="M1030,300 C1060,300 1060,365 1090,365" class="flow" stroke="#E5736B" stroke-width="3"/><path id="fb" d="M1175,405 V535 Q1175,565 1145,565 H730 Q700,565 700,535 V402" class="flow slow" stroke="#B9C3D9" stroke-width="2" marker-end="url(#ar)"/>
+<circle cx="700" cy="300" r="112" fill="none" stroke="#E0B84C" stroke-opacity=".5" stroke-width="2" class="pulse"/>
+<circle cx="700" cy="300" r="100" fill="url(#sg)" stroke="#E0B84C" stroke-width="3"/>
+<text x="700" y="296" text-anchor="middle" class="big">SIEM</text>
+<text x="700" y="326" text-anchor="middle" class="t s">normalize</text><text x="700" y="346" text-anchor="middle" class="t s">correlate · store</text>
+<rect x="860" y="245" width="170" height="110" rx="12" fill="#10285A" stroke="#E5736B" stroke-width="2"/>
+<text x="945" y="290" text-anchor="middle" class="t b">Alert management</text><text x="945" y="318" text-anchor="middle" class="t s">tune · triage · escalate</text>
+<rect x="1090" y="195" width="170" height="80" rx="12" fill="#10285A" stroke="#E0B84C" stroke-width="1.5"/><text x="1175" y="241" text-anchor="middle" class="t b">Incident response</text>
+<rect x="1090" y="325" width="170" height="80" rx="12" fill="#10285A" stroke="#E0B84C" stroke-width="1.5"/><text x="1175" y="363" text-anchor="middle" class="t b">Dashboards and</text><text x="1175" y="385" text-anchor="middle" class="t b">risk reports</text>
+<text x="915" y="548" text-anchor="middle" class="t s">Feedback: tune rules, thresholds, and metrics</text>
+<circle r="5" fill="#5BB5E8"><animateMotion dur="2.6s" begin="0.00s" repeatCount="indefinite"><mpath href="#s0"/></animateMotion></circle><circle r="5" fill="#5BB5E8"><animateMotion dur="2.6s" begin="1.30s" repeatCount="indefinite"><mpath href="#s0"/></animateMotion></circle><circle r="5" fill="#5BB5E8"><animateMotion dur="2.6s" begin="0.35s" repeatCount="indefinite"><mpath href="#s1"/></animateMotion></circle><circle r="5" fill="#5BB5E8"><animateMotion dur="2.6s" begin="1.65s" repeatCount="indefinite"><mpath href="#s1"/></animateMotion></circle><circle r="5" fill="#5BB5E8"><animateMotion dur="2.6s" begin="0.70s" repeatCount="indefinite"><mpath href="#s2"/></animateMotion></circle><circle r="5" fill="#5BB5E8"><animateMotion dur="2.6s" begin="2.00s" repeatCount="indefinite"><mpath href="#s2"/></animateMotion></circle><circle r="5" fill="#E0B84C"><animateMotion dur="2.6s" begin="1.05s" repeatCount="indefinite"><mpath href="#s3"/></animateMotion></circle><circle r="5" fill="#E0B84C"><animateMotion dur="2.6s" begin="2.35s" repeatCount="indefinite"><mpath href="#s3"/></animateMotion></circle><circle r="5" fill="#E0B84C"><animateMotion dur="2.6s" begin="1.40s" repeatCount="indefinite"><mpath href="#s4"/></animateMotion></circle><circle r="5" fill="#E0B84C"><animateMotion dur="2.6s" begin="2.70s" repeatCount="indefinite"><mpath href="#s4"/></animateMotion></circle><circle r="5" fill="#E0B84C"><animateMotion dur="2.6s" begin="1.75s" repeatCount="indefinite"><mpath href="#s5"/></animateMotion></circle><circle r="5" fill="#E0B84C"><animateMotion dur="2.6s" begin="3.05s" repeatCount="indefinite"><mpath href="#s5"/></animateMotion></circle><circle r="5" fill="#F5F2E9"><animateMotion dur="1.6s" begin="0.00s" repeatCount="indefinite"><mpath href="#m1"/></animateMotion></circle><circle r="5" fill="#F5F2E9"><animateMotion dur="1.6s" begin="0.53s" repeatCount="indefinite"><mpath href="#m1"/></animateMotion></circle><circle r="5" fill="#F5F2E9"><animateMotion dur="1.6s" begin="1.06s" repeatCount="indefinite"><mpath href="#m1"/></animateMotion></circle><circle r="5" fill="#F5F2E9"><animateMotion dur="1.6s" begin="0.00s" repeatCount="indefinite"><mpath href="#m2"/></animateMotion></circle><circle r="5" fill="#F5F2E9"><animateMotion dur="1.6s" begin="0.53s" repeatCount="indefinite"><mpath href="#m2"/></animateMotion></circle><circle r="5" fill="#F5F2E9"><animateMotion dur="1.6s" begin="1.06s" repeatCount="indefinite"><mpath href="#m2"/></animateMotion></circle><circle r="5" fill="#E5736B"><animateMotion dur="1.6s" begin="0.00s" repeatCount="indefinite"><mpath href="#m3"/></animateMotion></circle><circle r="5" fill="#E5736B"><animateMotion dur="1.6s" begin="0.53s" repeatCount="indefinite"><mpath href="#m3"/></animateMotion></circle><circle r="5" fill="#E5736B"><animateMotion dur="1.6s" begin="1.06s" repeatCount="indefinite"><mpath href="#m3"/></animateMotion></circle><circle r="5" fill="#E5736B"><animateMotion dur="1.6s" begin="0.00s" repeatCount="indefinite"><mpath href="#m4"/></animateMotion></circle><circle r="5" fill="#E5736B"><animateMotion dur="1.6s" begin="0.53s" repeatCount="indefinite"><mpath href="#m4"/></animateMotion></circle><circle r="5" fill="#E5736B"><animateMotion dur="1.6s" begin="1.06s" repeatCount="indefinite"><mpath href="#m4"/></animateMotion></circle></svg>
+  <p class="cite" style="white-space:normal;text-align:center;font-size:clamp(12px,1.2vw,17px)">Core architecture functions: data collection, storage, analysis, and reporting (Dempsey et al., 2011, Sec. 3.2.3)</p></div></section>
+
+<section class="slide"><div class="num">4 / 7</div>
+ <div><div class="kicker">Telemetry collection</div><h2>Hybrid Telemetry Collection</h2></div>
+ <div class="body">
+  <div class="cols rv">
+   <div class="card cl"><h3>Cloud sources</h3><ul><li>Identity and sign-in events.</li><li>API and control-plane activity.</li><li>Workload, container, and network flow logs.</li></ul></div>
+   <div class="card op"><h3>On-premises sources</h3><ul><li>Server operating system audit logs.</li><li>Endpoint agents.</li><li>Firewall, network sensor, and IDPS events.</li></ul></div>
+  </div>
+  <div class="rv"><p class="lead">Rules applied to every source <span class="cite">(Joint Task Force, 2020)</span></p>
+  <div class="tiles">
+   <div class="tile"><b>AU-2</b><span>Choose event types to log. Review the list.</span></div>
+   <div class="tile"><b>AU-3</b><span>Record what, when, where, source, outcome, identity.</span></div>
+   <div class="tile"><b>AU-8, AU-12(1)</b><span>Synced time stamps. Time-correlated audit trail.</span></div>
+   <div class="tile"><b>AU-12(2)</b><span>Standard record format for correlation.</span></div></div></div>
+ </div></section>
+
+<section class="slide"><div class="num">5 / 7</div>
+ <div><div class="kicker">Central analysis</div><h2>Central Ingestion and SIEM Analysis</h2></div>
+ <div class="body">
+  <div class="pipe rv">
+   <div class="pstep"><b>Aggregate</b><p>Logs from many components land in one place <span class="cite">(Dempsey et al., 2011)</span>.</p></div>
+   <div class="pstep"><b>Normalize</b><p>Key fields are categorized so different sources can be compared.</p></div>
+   <div class="pstep"><b>Correlate</b><p>Audit records are joined with scan and network data. AU-6(3), (4), (5).</p></div>
+   <div class="pstep"><b>Protect and retain</b><p>Separate storage AU-9(2). Integrity protection AU-9(3). Retention AU-11.</p></div>
+  </div>
+  <div class="card rv"><h3>Hybrid design choice</h3><p>One central SIEM view spans cloud and on-premises. Sensitive on-premises servers forward logs outward only. This is a design decision for this draft, not a NIST requirement.</p></div>
+ </div></section>
+
+<section class="slide"><div class="num">6 / 7</div>
+ <div><div class="kicker">Alert management</div><h2>Alert Management and Continuous Improvement</h2></div>
+ <div class="body"><div class="cols rv" style="align-items:center">
+  <div><svg viewBox="0 0 520 304" class="funnel"><polygon points="0.0,0 520.0,0 495.1,56 24.9,56" fill="#E0B84C" fill-opacity="0.16" stroke="#E0B84C" stroke-width="1.5" stroke-linejoin="round"/><text x="260" y="34" text-anchor="middle" class="t b">All collected events</text><polygon points="27.5,62 492.5,62 467.6,118 52.4,118" fill="#E0B84C" fill-opacity="0.28" stroke="#E0B84C" stroke-width="1.5" stroke-linejoin="round"/><text x="260" y="96" text-anchor="middle" class="t b">After filtering and reduction</text><polygon points="55.1,124 464.9,124 440.1,180 79.9,180" fill="#E0B84C" fill-opacity="0.40" stroke="#E0B84C" stroke-width="1.5" stroke-linejoin="round"/><text x="260" y="158" text-anchor="middle" class="t b">After correlation</text><polygon points="82.6,186 437.4,186 412.5,242 107.5,242" fill="#E0B84C" fill-opacity="0.52" stroke="#E0B84C" stroke-width="1.5" stroke-linejoin="round"/><text x="260" y="220" text-anchor="middle" class="t b">Triaged alerts</text><polygon points="110.1,248 409.9,248 385.0,304 135.0,304" fill="#E0B84C" fill-opacity="0.64" stroke="#E0B84C" stroke-width="1.5" stroke-linejoin="round"/><text x="260" y="282" text-anchor="middle" class="t b">Confirmed incidents</text></svg><p class="cite" style="white-space:normal;text-align:center;margin-top:1.4vh">Illustrative alert reduction.</p></div>
+  <div class="stack">
+   <div class="card"><h3>Alert handling</h3><ul><li>Tune thresholds: too sensitive creates noise, too loose detects late.</li><li>Reduce events that do not matter to security.</li><li>AU-5(2): real-time alert if logging itself fails.</li></ul></div>
+   <div class="card"><h3>Continuous improvement</h3><ul><li>Set monitoring frequency by risk and control volatility.</li><li>Run event-driven assessments after incidents or major changes.</li><li>CA-7 ties monitoring to system authorization.</li></ul></div>
+  </div></div>
+  <p class="cite" style="white-space:normal">Sources: Dempsey et al. (2011); Joint Task Force (2020).</p></div></section>
+
+<section class="slide refs"><div class="num">7 / 7</div>
+ <div><h2>References</h2></div>
+ <div class="body">
+ <p>Dempsey, K., Chawla, N. S., Johnson, A., Johnston, R., Jones, A. C., Orebaugh, A., Scholl, M., &amp; Stine, K. (2011). <i>Information security continuous monitoring (ISCM) for federal information systems and organizations</i> (NIST Special Publication 800-137). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-137</p>
+ <p>Joint Task Force. (2020). <i>Security and privacy controls for information systems and organizations</i> (NIST Special Publication 800-53, Rev. 5). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-53r5</p></div></section>
+</div>
+<div class="nav"><button id="p">&#9664;</button><button id="n">&#9654;</button></div><div class="bar" id="bar"></div>
+<script>
+const s=[...document.querySelectorAll('.slide')];let i=0;
+function show(k){i=Math.max(0,Math.min(s.length-1,k));s.forEach((e,j)=>e.classList.toggle('active',j===i));
+document.getElementById('bar').style.width=((i+1)/s.length*100)+'%';history.replaceState(null,'','#'+(i+1))}
+document.getElementById('n').onclick=()=>show(i+1);document.getElementById('p').onclick=()=>show(i-1);
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(i+1);if(['ArrowLeft','PageUp'].includes(e.key))show(i-1);if(e.key==='Home')show(0);if(e.key==='End')show(s.length-1)});
+show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>
